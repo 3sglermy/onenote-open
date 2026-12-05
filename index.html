@@ -6,14 +6,16 @@ a.b{display:inline-block;margin-top:18px;padding:16px 28px;background:#7a4fd0;co
 p{color:#aaa;max-width:320px;margin:10px auto}</style></head>
 <body><main><h2 id="t">Opening OneNote…</h2><p id="m">If nothing happens, tap the button.</p><a class="b" id="go" href="#">Open in OneNote</a></main>
 <script>
-// Takes the OneNote page's https link in the URL fragment (#https://d.docs.live.net/...), and hands it to the OneNote app as onenote://https://...
+// Takes the OneNote page's https link in the URL fragment (#https://d.docs.live.net/...), and hands it to the OneNote app (onenote://https://... on iOS)
 // Holds no data. The fragment never reaches a server. Only d.docs.live.net links are accepted.
 (function () {
   var raw = decodeURIComponent(location.hash.slice(1));
   var ok = /^https:\/\/d\.docs\.live\.net\//.test(raw);
   var go = document.getElementById('go');
   if (!ok) { document.getElementById('t').textContent = 'No OneNote link'; document.getElementById('m').textContent = 'Open this page from the knowledge map.'; go.style.display = 'none'; return; }
-  var app = 'onenote://' + raw;
+  // iPhone/iPad take onenote://https://... ; Android and desktop take onenote:https://...
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+  var app = (ios ? 'onenote://' : 'onenote:') + raw;
   go.href = app;
   setTimeout(function () { location.href = app; }, 150);
 })();
